@@ -12,7 +12,8 @@
         '1117993': { name: 'king', price: 389.99, image: 'https://cdn.easydonate.ru/images/products/5c/51/5c5198bef5ae949f67ec30e60c8b9ab1bad012d0716289117de75d574df90f7e.jpg', currency: false },
         '1117994': { name: 'imperator', price: 499.99, image: 'https://cdn.easydonate.ru/images/products/90/41/90415d7e7b9390ed01d2aacd52fa8e15602935ef1ff62f10a00b76c63bc774b0.jpg', currency: false },
         '1117995': { name: 'titan', price: 699.99, image: 'https://cdn.easydonate.ru/images/products/f1/93/f1935a8b1dd6a5b7ab3fd1be58808551c0375ee8a689c4c6152fdc97a032b511.jpg', currency: false },
-        '1117997': { name: 'We-coin', price: 1.00, ratio: 50, image: 'https://cdn.easydonate.ru/images/products/d2/f7/d2f77d300aaa9c0af940d15d0c2baad1c61df0f08847bc8984f76a776628b5a4.jpg', currency: true }
+        '1117997': { name: 'We-coin', price: 1.00, ratio: 50, image: 'https://cdn.easydonate.ru/images/products/d2/f7/d2f77d300aaa9c0af940d15d0c2baad1c61df0f08847bc8984f76a776628b5a4.jpg', currency: true },
+        '1200001': { name: 'Ward', price: 1.00, ratio: 1, image: 'files/ward.jpg', currency: true }
     };
     var CURRENCY_MIN = 1;
     var CURRENCY_MAX = 1000000000;
@@ -89,7 +90,7 @@
             '<div class="my-auto mx-2"><i class="fas fa-exchange-alt"></i></div>' +
             '<div class="form-group my-auto">' +
             '<div class="input-group">' +
-            '<input class="form-control border-0 bg-elegant js-cart-amount" data-ratio="' + p.ratio + '" placeholder="50" value="' + (item.amount || 50) + '" type="number" min="1" max="1000000000" name="amount" pattern="[0-9]*">' +
+            '<input class="form-control border-0 bg-elegant js-cart-amount" data-ratio="' + p.ratio + '" placeholder="' + p.ratio + '" value="' + (item.amount || p.ratio) + '" type="number" min="1" max="1000000000" name="amount" pattern="[0-9]*">' +
             '</div>' +
             '<small class="position-absolute">\u041a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e</small>' +
             '</div>' +
@@ -147,8 +148,11 @@
                 render();
             });
         });
-        box.querySelectorAll('#cart-1117997').forEach(function (card) {
-            var p = PRODUCTS['1117997'];
+        Object.keys(cart).forEach(function (id) {
+            var p = PRODUCTS[id];
+            if (!p || !p.currency) return;
+            var card = box.querySelector('#cart-' + id);
+            if (!card) return;
             var sum = card.querySelector('.js-cart-sum');
             var amount = card.querySelector('.js-cart-amount');
             if (!sum || !amount) return;
@@ -162,8 +166,8 @@
                 var v = clamp(sum.value);
                 sum.value = v;
                 amount.value = v * p.ratio;
-                cart['1117997'].sum = v;
-                cart['1117997'].amount = v * p.ratio;
+                cart[id].sum = v;
+                cart[id].amount = v * p.ratio;
                 renderCost();
             });
             amount.addEventListener('input', function () {
@@ -171,8 +175,8 @@
                 amount.value = v;
                 var s = Math.max(CURRENCY_MIN, Math.round(v / p.ratio));
                 sum.value = s;
-                cart['1117997'].amount = v;
-                cart['1117997'].sum = s;
+                cart[id].amount = v;
+                cart[id].sum = s;
                 renderCost();
             });
         });
