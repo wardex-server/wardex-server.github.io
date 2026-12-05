@@ -1586,11 +1586,12 @@ body[unresolved] {opacity: 0; display: block; overflow: hidden; position: relati
                 </button>
             </div>
             <div class="modal-body text-white">
-                <div class="text-center py-4">
-                    <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-elegant-dark mb-3" style="width: 92px; height: 92px;">
+                <div class="text-center py-4" id="buy-modal-body">
+                    <div id="buy-modal-icon" class="d-inline-flex align-items-center justify-content-center rounded-circle bg-elegant-dark mb-3" style="width: 92px; height: 92px;">
                         <i class="fas fa-lock fa-2x text-gray"></i>
                     </div>
-                    <h5 class="font-weight-bolder mb-0">Оплата недоступна</h5>
+                    <h5 class="font-weight-bolder mb-0" id="buy-modal-title">Оплата недоступна</h5>
+                    <p class="small text-muted mt-2 mb-0 d-none" id="buy-modal-text"></p>
                 </div>
             </div>
             <div class="modal-footer bg-elegant-night border-0 d-block">
