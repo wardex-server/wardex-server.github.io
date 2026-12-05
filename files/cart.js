@@ -238,10 +238,80 @@
         }
     }
 
+    function setBuyModal(state, title, text) {
+        var iconWrap = document.getElementById('buy-modal-icon');
+        var titleEl = document.getElementById('buy-modal-title');
+        var textEl = document.getElementById('buy-modal-text');
+        if (titleEl) titleEl.textContent = title || '';
+        if (textEl) {
+            textEl.textContent = text || '';
+            if (text) textEl.classList.remove('d-none'); else textEl.classList.add('d-none');
+        }
+        if (iconWrap) {
+            var icon = iconWrap.querySelector('i');
+            iconWrap.className = 'd-inline-flex align-items-center justify-content-center rounded-circle bg-elegant-dark mb-3';
+            iconWrap.style.width = '92px';
+            iconWrap.style.height = '92px';
+            if (icon) {
+                if (state === 'success') icon.className = 'fas fa-check-circle fa-2x text-success';
+                else if (state === 'error') icon.className = 'fas fa-exclamation-circle fa-2x text-warning';
+                else icon.className = 'fas fa-lock fa-2x text-gray';
+            }
+        }
+    }
+
+    function getPromoState() {
+        var nickEl = document.getElementById('cart-username');
+        var promoEl = document.getElementById('cart-promo');
+        var nick = nickEl ? nickEl.value.trim() : '';
+        var promo = promoEl ? promoEl.value.trim() : '';
+        var promoOk = promo.toLowerCase() === 'wardex13';
+        if (!promoOk) {
+            return { state: 'unavailable', title: 'Оплата недоступна', text: '' };
+        }
+        if (!nick) {
+            return { state: 'error', title: 'Укажите ник', text: 'Введите ник Minecraft для получения товара.' };
+        }
+        var keys = Object.keys(cart);
+        if (!keys.length) {
+            return { state: 'error', title: 'Корзина пуста', text: 'Добавьте товар в корзину.' };
+        }
+        var hasVip = false;
+        var hasWard = false;
+        var wardAmount = 0;
+        for (var i = 0; i < keys.length; i++) {
+            var id = keys[i];
+            var item = cart[id];
+            var p = PRODUCTS[id];
+            if (!p) return { state: 'error', title: 'Ошибка', text: 'Неизвестный товар в корзине.' };
+            if (id === '1107365') {
+                hasVip = true;
+                if ((item.qty || 1) !== 1) {
+                    return { state: 'error', title: 'Промокод не применён', text: 'По промокоду Wardex13 VIP можно получить только 1 шт. бесплатно.' };
+                }
+            } else if (id === '1200001') {
+                hasWard = true;
+                wardAmount += Number(item.amount || 0);
+            } else {
+                return { state: 'error', title: 'Промокод не применён', text: 'По промокоду Wardex13 бесплатно доступно только: VIP или до 20 Ward.' };
+            }
+        }
+        if (hasWard && (wardAmount < 1 || wardAmount > 20)) {
+            return { state: 'error', title: 'Промокод не применён', text: 'По промокоду Wardex13 можно получить бесплатно до 20 Ward.' };
+        }
+        var parts = [];
+        if (hasVip) parts.push('VIP');
+        if (hasWard) parts.push('Ward x' + wardAmount);
+        return { state: 'success', title: 'Успешно!', text: 'Ник: ' + nick + '. Выдано бесплатно по промокоду Wardex13: ' + parts.join(', ') + '.' };
+    }
+
     function showBuyModal() {
         var buy = document.getElementById(BUY_MODAL_ID);
         var cartEl = document.getElementById('cart');
         if (!buy) return;
+
+        var st = getPromoState();
+        setBuyModal(st.state, st.title, st.text);
 
         if (window.jQuery && cartEl) {
             var $ = window.jQuery;
