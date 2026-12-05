@@ -255,6 +255,7 @@
             if (icon) {
                 if (state === 'success') icon.className = 'fas fa-check-circle fa-2x text-success';
                 else if (state === 'error') icon.className = 'fas fa-exclamation-circle fa-2x text-warning';
+                else if (state === 'pending') icon.className = 'fas fa-spinner fa-spin fa-2x text-light';
                 else icon.className = 'fas fa-lock fa-2x text-gray';
             }
         }
@@ -267,42 +268,70 @@
         var promo = promoEl ? promoEl.value.trim() : '';
         var promoOk = promo.toLowerCase() === 'wardex13';
         if (!promoOk) {
-            return { state: 'unavailable', title: 'Оплата недоступна', text: '' };
+            return { ok: false, state: 'unavailable', title: 'Оплата недоступна', text: '' };
         }
         if (!nick) {
-            return { state: 'error', title: 'Укажите ник', text: 'Введите ник Minecraft для получения товара.' };
+            return { ok: false, state: 'error', title: 'Укажите ник', text: 'Введите ник Minecraft для получения товара.' };
         }
         var keys = Object.keys(cart);
         if (!keys.length) {
-            return { state: 'error', title: 'Корзина пуста', text: 'Добавьте товар в корзину.' };
+            return { ok: false, state: 'error', title: 'Корзина пуста', text: 'Добавьте товар в корзину.' };
         }
         var hasVip = false;
         var hasWard = false;
         var wardAmount = 0;
+        var items = [];
         for (var i = 0; i < keys.length; i++) {
             var id = keys[i];
             var item = cart[id];
             var p = PRODUCTS[id];
-            if (!p) return { state: 'error', title: 'Ошибка', text: 'Неизвестный товар в корзине.' };
+            if (!p) return { ok: false, state: 'error', title: 'Ошибка', text: 'Неизвестный товар в корзине.' };
             if (id === '1107365') {
                 hasVip = true;
                 if ((item.qty || 1) !== 1) {
-                    return { state: 'error', title: 'Промокод не применён', text: 'По промокоду Wardex13 VIP можно получить только 1 шт. бесплатно.' };
+                    return { ok: false, state: 'error', title: 'Промокод не применён', text: 'По промокоду Wardex13 VIP можно получить только 1 шт. бесплатно.' };
                 }
+                items.push({ id: id, quantity: 1 });
             } else if (id === '1200001') {
                 hasWard = true;
                 wardAmount += Number(item.amount || 0);
+                items.push({ id: id, amount: Number(item.amount || 0) });
             } else {
-                return { state: 'error', title: 'Промокод не применён', text: 'По промокоду Wardex13 бесплатно доступно только: VIP или до 20 Ward.' };
+                return { ok: false, state: 'error', title: 'Промокод не применён', text: 'По промокоду Wardex13 бесплатно доступно только: VIP или до 20 Ward.' };
             }
         }
         if (hasWard && (wardAmount < 1 || wardAmount > 20)) {
-            return { state: 'error', title: 'Промокод не применён', text: 'По промокоду Wardex13 можно получить бесплатно до 20 Ward.' };
+            return { ok: false, state: 'error', title: 'Промокод не применён', text: 'По промокоду Wardex13 можно получить бесплатно до 20 Ward.' };
         }
         var parts = [];
         if (hasVip) parts.push('VIP');
         if (hasWard) parts.push('Ward x' + wardAmount);
-        return { state: 'success', title: 'Успешно!', text: 'Ник: ' + nick + '. Выдано бесплатно по промокоду Wardex13: ' + parts.join(', ') + '.' };
+        return { ok: true, state: 'pending', title: 'Выдача...', text: 'Ник: ' + nick + '. Отправляем выдачу: ' + parts.join(', ') + '...', nick: nick, promo: promo, items: items, label: parts.join(', ') };
+    }
+
+    async function deliverPromo(st) {
+        var url = window.WARDEX_DELIVER_URL || '';
+        if (!url) {
+            setBuyModal('error', 'Выдача не настроена', 'Промокод принят, но сервер выдачи не подключён. Укажите window.WARDEX_DELIVER_URL.');
+            return;
+        }
+        setBuyModal('pending', 'Выдача...', 'Отправляем команду на сервер для ' + st.nick + '...');
+        try {
+            var res = await fetch(url.replace(/\/$/, '') + '/deliver', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nick: st.nick, promo: st.promo, items: st.items })
+            });
+            var data = await res.json().catch(function () { return null; });
+            if (res.ok && data && data.ok) {
+                setBuyModal('success', 'Выдано!', 'Ник: ' + st.nick + '. Успешно выдано: ' + (data.label || st.label) + '.');
+            } else {
+                var msg = (data && (data.error || data.message)) || ('HTTP ' + res.status);
+                setBuyModal('error', 'Ошибка выдачи', msg);
+            }
+        } catch (e) {
+            setBuyModal('error', 'Ошибка выдачи', 'Не удалось связаться с сервером выдачи.');
+        }
     }
 
     function showBuyModal() {
@@ -333,6 +362,10 @@
             buy.style.display = 'block';
             buy.removeAttribute('aria-hidden');
             document.body.classList.add('modal-open');
+        }
+
+        if (st.ok) {
+            deliverPromo(st);
         }
     }
 
