@@ -731,7 +731,29 @@ body[unresolved] {opacity: 0; display: block; overflow: hidden; position: relati
                                         Некоторые товары (например блоки) могут быть выданы только в том случае, если Вы находитесь на сервере.
                                     </span>
                                 </div>
-                                <p class="font-weight-bolder">Оплата временно недоступна.</p>
+                                <p class="font-weight-bolder mb-3">Данные для выдачи укажете при оплате.</p>
+                                <div class="form-group">
+                                    <label class="small mb-1 text-muted" for="cart-username">Ваш ник</label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text border-0 bg-elegant-dark text-dark">
+                                                <i class="fas fa-user"></i>
+                                            </span>
+                                        </div>
+                                        <input class="form-control border-0 bg-elegant-dark pl-2" id="cart-username" placeholder="Ник на сервере" type="text" name="username" autocomplete="off">
+                                    </div>
+                                </div>
+                                <div class="form-group mb-0">
+                                    <label class="small mb-1 text-muted" for="cart-promo">Промокод</label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text border-0 bg-elegant-dark text-dark">
+                                                <i class="fas fa-tag"></i>
+                                            </span>
+                                        </div>
+                                        <input class="form-control border-0 bg-elegant-dark pl-2" id="cart-promo" placeholder="Промокод" type="text" name="promo" autocomplete="off">
+                                    </div>
+                                </div>
                             </div>
 
                             <div class="col-12">
